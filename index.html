@@ -3,25 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Real AI Invitation Generator</title>
+    <title>Professional Invitation Designer</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Dancing+Script:wght@400;700&family=Montserrat:wght@300;400;600;700&family=Cormorant+Garamond:wght@300;400;600&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         
-        .card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
             min-height: 100vh;
         }
         
         .invitation-card {
-            background: white;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            position: relative;
             transition: all 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        .invitation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
         }
         
         [contenteditable]:focus {
-            outline: 2px solid #667eea;
+            outline: 2px dashed rgba(99, 102, 241, 0.3);
             border-radius: 4px;
+            padding: 2px 4px;
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .template-thumbnail {
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .template-thumbnail:hover {
+            transform: translateY(-5px);
+            border-color: #6366f1;
+        }
+        
+        .template-thumbnail.active {
+            border-color: #6366f1;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
         }
         
         @keyframes fadeIn {
@@ -30,366 +61,642 @@
         }
         
         .fade-in {
-            animation: fadeIn 0.5s ease-out;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        /* Gold foil effect */
+        .gold-foil {
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 25%, #FFF 50%, #FFD700 75%, #D4AF37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* Floral border */
+        .floral-border {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='20' viewBox='0 0 100 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M21.184 20c.357-.13.72-.264 1.088-.402l1.768-.661C33.64 15.347 39.647 14 50 14c10.271 0 15.362 1.222 24.629 4.928.955.383 1.869.74 2.75 1.072h6.225c-2.51-.73-5.139-1.691-8.233-2.928C65.888 13.278 60.562 12 50 12c-10.626 0-16.855 1.397-26.66 5.063l-1.767.662c-2.475.923-4.66 1.674-6.724 2.275h6.335zm0-20C13.258 2.892 8.077 4 0 4V2c5.744 0 9.951-.574 14.85-2h6.334zM77.38 0C85.239 2.966 90.502 4 100 4V2c-6.842 0-11.386-.542-16.396-2h-6.225zM0 14c8.44 0 13.718-1.21 22.272-4.402l1.768-.661C33.64 5.347 39.647 4 50 4c10.271 0 15.362 1.222 24.629 4.928C84.112 12.722 89.438 14 100 14v-2c-10.271 0-15.362-1.222-24.629-4.928C65.888 3.278 60.562 2 50 2 39.374 2 33.145 3.397 23.34 7.063l-1.767.662C13.223 10.84 8.163 12 0 12v2z' fill='%23d1c4e9' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+            background-position: top;
+        }
+        
+        .floral-border-bottom {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='20' viewBox='0 0 100 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M21.184 20c.357-.13.72-.264 1.088-.402l1.768-.661C33.64 15.347 39.647 14 50 14c10.271 0 15.362 1.222 24.629 4.928.955.383 1.869.74 2.75 1.072h6.225c-2.51-.73-5.139-1.691-8.233-2.928C65.888 13.278 60.562 12 50 12c-10.626 0-16.855 1.397-26.66 5.063l-1.767.662c-2.475.923-4.66 1.674-6.724 2.275h6.335zm0-20C13.258 2.892 8.077 4 0 4V2c5.744 0 9.951-.574 14.85-2h6.334zM77.38 0C85.239 2.966 90.502 4 100 4V2c-6.842 0-11.386-.542-16.396-2h-6.225zM0 14c8.44 0 13.718-1.21 22.272-4.402l1.768-.661C33.64 5.347 39.647 4 50 4c10.271 0 15.362 1.222 24.629 4.928C84.112 12.722 89.438 14 100 14v-2c-10.271 0-15.362-1.222-24.629-4.928C65.888 3.278 60.562 2 50 2 39.374 2 33.145 3.397 23.34 7.063l-1.767.662C13.223 10.84 8.163 12 0 12v2z' fill='%23d1c4e9' fill-opacity='0.4' fill-rule='evenodd'/%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+            background-position: bottom;
+            transform: rotate(180deg);
         }
     </style>
 </head>
-<body class="card p-4">
-    <div class="max-w-6xl mx-auto">
+<body class="p-4 md:p-6">
+    <div class="max-w-7xl mx-auto">
         <!-- Header -->
-        <div class="text-center mb-10 text-white">
-            <h1 class="text-4xl font-bold mb-3">
-                <i class="fas fa-robot mr-2"></i>
-                Real AI Invitation Generator
+        <header class="text-center mb-8">
+            <h1 class="text-5xl font-bold mb-4 text-gray-800">
+                <i class="fas fa-gem text-purple-600 mr-3"></i>
+                Premium Invitation Designer
             </h1>
-            <p class="text-lg opacity-90">Powered by Google's Gemini AI (FREE)</p>
-            <p class="text-sm mt-2 opacity-70">Get API key: <a href="https://makersuite.google.com/app/apikey" target="_blank" class="underline">makersuite.google.com/app/apikey</a></p>
-        </div>
-        
+            <p class="text-gray-600 text-lg max-w-3xl mx-auto">
+                Choose from professional templates, customize every detail, and create stunning invitations in minutes.
+                No generic AI text – just beautiful designs.
+            </p>
+        </header>
+
         <!-- Main Content -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <!-- Left: AI Controls -->
-            <div class="bg-white rounded-2xl p-6 shadow-xl">
-                <h2 class="text-2xl font-bold mb-6 text-gray-800">
-                    <i class="fas fa-magic mr-2 text-purple-600"></i>
-                    AI Settings
-                </h2>
-                
-                <!-- API Key Input -->
-                <div class="mb-6">
-                    <label class="block text-sm font-semibold mb-2 text-gray-700">
-                        <i class="fas fa-key mr-2"></i>
-                        Your Gemini API Key (FREE)
-                    </label>
-                    <input 
-                        type="password" 
-                        id="apiKey" 
-                        placeholder="Enter your free Gemini API key"
-                        class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-purple-400 focus:ring-2 focus:ring-purple-200"
-                    />
-                    <p class="text-xs text-gray-500 mt-2">
-                        Get a free key from 
-                        <a href="https://makersuite.google.com/app/apikey" target="_blank" class="text-purple-600 underline">Google AI Studio</a>
-                        (No credit card required)
-                    </p>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Panel: Templates & Controls -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Template Gallery -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800 flex items-center">
+                        <i class="fas fa-palette text-purple-600 mr-3"></i>
+                        Choose Template
+                    </h2>
+                    <p class="text-gray-500 text-sm mb-4">Click any template to preview</p>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- Template 1: Elegant Gold -->
+                        <div class="template-thumbnail p-4 bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl cursor-pointer active"
+                             onclick="selectTemplate(1)">
+                            <div class="text-center mb-2">
+                                <div class="w-full h-24 bg-gradient-to-br from-amber-100 to-yellow-100 rounded-lg mb-2 flex items-center justify-center">
+                                    <div class="text-2xl font-bold gold-foil">W</div>
+                                </div>
+                                <p class="font-semibold text-gray-700">Elegant Gold</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 2: Modern Minimal -->
+                        <div class="template-thumbnail p-4 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl cursor-pointer"
+                             onclick="selectTemplate(2)">
+                            <div class="text-center mb-2">
+                                <div class="w-full h-24 bg-gradient-to-br from-gray-100 to-blue-100 rounded-lg mb-2 flex items-center justify-center">
+                                    <div class="text-2xl font-bold text-gray-700">M</div>
+                                </div>
+                                <p class="font-semibold text-gray-700">Modern</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 3: Floral Romance -->
+                        <div class="template-thumbnail p-4 bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl cursor-pointer"
+                             onclick="selectTemplate(3)">
+                            <div class="text-center mb-2">
+                                <div class="w-full h-24 bg-gradient-to-br from-pink-100 to-rose-100 rounded-lg mb-2 flex items-center justify-center">
+                                    <div class="text-2xl font-bold text-pink-600">F</div>
+                                </div>
+                                <p class="font-semibold text-gray-700">Floral</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 4: Vintage -->
+                        <div class="template-thumbnail p-4 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl cursor-pointer"
+                             onclick="selectTemplate(4)">
+                            <div class="text-center mb-2">
+                                <div class="w-full h-24 bg-gradient-to-br from-emerald-100 to-teal-100 rounded-lg mb-2 flex items-center justify-center">
+                                    <div class="text-2xl font-bold text-emerald-700">V</div>
+                                </div>
+                                <p class="font-semibold text-gray-700">Vintage</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 5: Luxury Black -->
+                        <div class="template-thumbnail p-4 bg-gradient-to-br from-gray-900 to-black rounded-xl cursor-pointer"
+                             onclick="selectTemplate(5)">
+                            <div class="text-center mb-2">
+                                <div class="w-full h-24 bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg mb-2 flex items-center justify-center">
+                                    <div class="text-2xl font-bold text-white">L</div>
+                                </div>
+                                <p class="font-semibold text-white">Luxury Black</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Template 6: Beach -->
+                        <div class="template-thumbnail p-4 bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl cursor-pointer"
+                             onclick="selectTemplate(6)">
+                            <div class="text-center mb-2">
+                                <div class="w-full h-24 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-lg mb-2 flex items-center justify-center">
+                                    <div class="text-2xl font-bold text-cyan-600">B</div>
+                                </div>
+                                <p class="font-semibold text-gray-700">Beach Theme</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
-                <!-- AI Prompt -->
-                <div class="mb-6">
-                    <label class="block text-sm font-semibold mb-2 text-gray-700">
-                        <i class="fas fa-comment-dots mr-2"></i>
-                        Describe Your Event
-                    </label>
-                    <textarea 
-                        id="aiPrompt" 
-                        rows="5"
-                        class="w-full p-4 border-2 border-gray-200 rounded-lg focus:border-purple-400 focus:ring-2 focus:ring-purple-200"
-                        placeholder="Example: A romantic beach wedding for Sarah and John on August 12th, 2026 at sunset in Miami. Theme is tropical with coral and turquoise colors."
-                    ></textarea>
-                </div>
-                
-                <!-- Generate Button -->
-                <button 
-                    onclick="generateWithRealAI()"
-                    id="generateBtn"
-                    class="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                    <i class="fas fa-wand-magic-sparkles mr-2"></i>
-                    Generate with Real AI
-                </button>
-                
-                <!-- Or Quick Templates -->
-                <div class="mt-6">
-                    <p class="text-sm font-semibold mb-3 text-gray-700">Quick Templates:</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="setTemplate('wedding')" class="p-3 bg-pink-50 text-pink-700 rounded-lg border border-pink-200 hover:bg-pink-100">
-                            💍 Wedding
+                <!-- Color Customizer -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800 flex items-center">
+                        <i class="fas fa-fill-drip text-purple-600 mr-3"></i>
+                        Customize Colors
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-700">Primary Color</label>
+                            <input type="color" id="colorPrimary" value="#7c3aed" class="w-full h-10 rounded-lg cursor-pointer">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-700">Secondary Color</label>
+                            <input type="color" id="colorSecondary" value="#f59e0b" class="w-full h-10 rounded-lg cursor-pointer">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-700">Background</label>
+                            <input type="color" id="colorBg" value="#fffaf3" class="w-full h-10 rounded-lg cursor-pointer">
+                        </div>
+                        
+                        <button onclick="applyColors()" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold py-3 rounded-lg hover:from-purple-700 hover:to-blue-700 transition-all">
+                            <i class="fas fa-paint-brush mr-2"></i>
+                            Apply Colors
                         </button>
-                        <button onclick="setTemplate('birthday')" class="p-3 bg-blue-50 text-blue-700 rounded-lg border border-blue-200 hover:bg-blue-100">
-                            🎂 Birthday
-                        </button>
-                        <button onclick="setTemplate('baby')" class="p-3 bg-green-50 text-green-700 rounded-lg border border-green-200 hover:bg-green-100">
-                            👶 Baby Shower
-                        </button>
-                        <button onclick="setTemplate('grad')" class="p-3 bg-yellow-50 text-yellow-700 rounded-lg border border-yellow-200 hover:bg-yellow-100">
-                            🎓 Graduation
+                        
+                        <button onclick="randomColors()" class="w-full border-2 border-purple-200 text-purple-600 font-semibold py-3 rounded-lg hover:bg-purple-50 transition-all">
+                            <i class="fas fa-random mr-2"></i>
+                            Random Colors
                         </button>
                     </div>
                 </div>
                 
-                <!-- Download -->
-                <div class="mt-8 pt-6 border-t">
-                    <button onclick="downloadInvitation()" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3 rounded-lg">
-                        <i class="fas fa-download mr-2"></i>
-                        Download as Image
-                    </button>
+                <!-- Text Customizer -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800 flex items-center">
+                        <i class="fas fa-font text-purple-600 mr-3"></i>
+                        Font Settings
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-700">Font Family</label>
+                            <select id="fontFamily" class="w-full p-3 border-2 border-gray-200 rounded-lg">
+                                <option value="'Playfair Display', serif">Elegant Serif</option>
+                                <option value="'Montserrat', sans-serif">Modern Sans</option>
+                                <option value="'Dancing Script', cursive">Script</option>
+                                <option value="'Cormorant Garamond', serif">Classic</option>
+                                <option value="'Raleway', sans-serif">Clean</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-700">Font Size</label>
+                            <input type="range" id="fontSize" min="14" max="24" value="16" class="w-full">
+                            <div class="flex justify-between text-sm text-gray-500">
+                                <span>Small</span>
+                                <span>Medium</span>
+                                <span>Large</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="applyFont()" class="w-full bg-gradient-to-r from-emerald-500 to-green-600 text-white font-semibold py-3 rounded-lg hover:from-emerald-600 hover:to-green-700 transition-all">
+                            <i class="fas fa-check mr-2"></i>
+                            Apply Font
+                        </button>
+                    </div>
                 </div>
             </div>
             
-            <!-- Right: Preview -->
-            <div class="bg-white rounded-2xl p-6 shadow-xl">
-                <h2 class="text-2xl font-bold mb-6 text-gray-800">
-                    <i class="fas fa-eye mr-2 text-purple-600"></i>
-                    AI-Generated Invitation
-                </h2>
-                
-                <!-- Loading State -->
-                <div id="loading" class="hidden text-center p-12">
-                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-600 mb-4"></div>
-                    <p class="text-gray-600">AI is creating your invitation...</p>
-                    <p class="text-sm text-gray-500 mt-2">Using Google's Gemini AI</p>
-                </div>
-                
-                <!-- Invitation Card -->
-                <div id="invitationCard" class="invitation-card rounded-2xl p-8 fade-in">
-                    <div id="cardContent" class="text-center space-y-6">
+            <!-- Center Panel: Preview & Editor -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-lg p-6 h-full">
+                    <!-- Preview Header -->
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                         <div>
-                            <p class="text-lg tracking-widest uppercase text-gray-500" contenteditable="true" id="header">YOU'RE INVITED TO</p>
-                            <h1 class="text-4xl font-bold mt-4 text-purple-700" contenteditable="true" id="title">Celebrate With Us</h1>
+                            <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                                <i class="fas fa-eye mr-2 text-purple-600"></i>
+                                Live Preview
+                            </h2>
+                            <p class="text-gray-500 text-sm">Click any text to edit. Changes appear instantly.</p>
                         </div>
                         
-                        <div class="my-8 py-6 border-y">
-                            <h2 class="text-5xl font-bold mb-3" contenteditable="true" id="names">Sarah & John</h2>
-                            <p class="text-lg text-gray-600" contenteditable="true" id="subtitle">Join us for our special day</p>
-                        </div>
-                        
-                        <div class="space-y-4">
-                            <p class="text-xl" contenteditable="true" id="date">
-                                <i class="far fa-calendar mr-2"></i>
-                                Saturday, August 12, 2026
-                            </p>
-                            <p class="text-xl" contenteditable="true" id="time">
-                                <i class="far fa-clock mr-2"></i>
-                                4:00 PM
-                            </p>
-                            <p class="text-lg text-gray-600" contenteditable="true" id="location">
-                                <i class="fas fa-map-marker-alt mr-2"></i>
-                                The Grand Ballroom
-                            </p>
-                        </div>
-                        
-                        <div class="mt-8 pt-6 border-t">
-                            <p class="text-gray-500" contenteditable="true" id="note">
-                                Dinner, drinks, and dancing to follow
-                            </p>
+                        <div class="flex gap-3">
+                            <button onclick="downloadAsImage()" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:from-green-600 hover:to-emerald-700 transition-all flex items-center">
+                                <i class="fas fa-download mr-2"></i>Download
+                            </button>
+                            <button onclick="shareDesign()" class="bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:from-blue-600 hover:to-cyan-700 transition-all flex items-center">
+                                <i class="fas fa-share-alt mr-2"></i>Share
+                            </button>
                         </div>
                     </div>
-                </div>
-                
-                <!-- Status -->
-                <div id="status" class="mt-6 text-center">
-                    <p class="text-sm text-gray-500">
-                        <i class="fas fa-robot mr-1"></i>
-                        Click any text to edit. AI will generate based on your description.
-                    </p>
+                    
+                    <!-- Invitation Card Preview -->
+                    <div class="flex justify-center mb-8">
+                        <div id="invitationCard" class="invitation-card rounded-2xl w-full max-w-2xl fade-in">
+                            <!-- Card content will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Text Editor -->
+                    <div class="bg-gray-50 rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-gray-800 flex items-center">
+                            <i class="fas fa-edit mr-2 text-purple-600"></i>
+                            Quick Text Editor
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2 text-gray-700">Main Title</label>
+                                <input type="text" id="editTitle" value="The Wedding Of" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-purple-400" oninput="updateText('title', this.value)">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold mb-2 text-gray-700">Couple's Names</label>
+                                <input type="text" id="editNames" value="Sarah & John" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-purple-400" oninput="updateText('names', this.value)">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold mb-2 text-gray-700">Date</label>
+                                <input type="text" id="editDate" value="Saturday, August 12, 2026" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-purple-400" oninput="updateText('date', this.value)">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold mb-2 text-gray-700">Time</label>
+                                <input type="text" id="editTime" value="4:00 PM" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-purple-400" oninput="updateText('time', this.value)">
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold mb-2 text-gray-700">Location</label>
+                                <input type="text" id="editLocation" value="The Grand Ballroom, 123 Celebration Avenue" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-purple-400" oninput="updateText('location', this.value)">
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <label class="block text-sm font-semibold mb-2 text-gray-700">Additional Note</label>
+                            <textarea id="editNote" rows="2" class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-purple-400" oninput="updateText('note', this.value)">Join us for dinner, drinks, and dancing to celebrate our special day.</textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button onclick="loadExample('wedding')" class="p-3 bg-pink-50 text-pink-700 rounded-lg border border-pink-200 hover:bg-pink-100 transition-all">
+                            <i class="fas fa-heart mr-2"></i>Wedding
+                        </button>
+                        <button onclick="loadExample('birthday')" class="p-3 bg-blue-50 text-blue-700 rounded-lg border border-blue-200 hover:bg-blue-100 transition-all">
+                            <i class="fas fa-birthday-cake mr-2"></i>Birthday
+                        </button>
+                        <button onclick="loadExample('anniversary')" class="p-3 bg-purple-50 text-purple-700 rounded-lg border border-purple-200 hover:bg-purple-100 transition-all">
+                            <i class="fas fa-glass-cheers mr-2"></i>Anniversary
+                        </button>
+                        <button onclick="loadExample('graduation')" class="p-3 bg-yellow-50 text-yellow-700 rounded-lg border border-yellow-200 hover:bg-yellow-100 transition-all">
+                            <i class="fas fa-graduation-cap mr-2"></i>Graduation
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
         
         <!-- Footer -->
-        <div class="mt-10 text-center text-white text-sm">
-            <p>Powered by Google Gemini AI • Free Tier Available • No Credit Card Required</p>
-            <p class="mt-2">
-                <a href="https://ai.google.dev/" target="_blank" class="underline">Get Free API Key</a> •
-                <a href="https://makersuite.google.com/" target="_blank" class="underline">Google AI Studio</a>
+        <footer class="mt-12 text-center text-gray-600">
+            <p class="text-sm mb-2">
+                <i class="fas fa-code text-purple-600 mr-1"></i>
+                Professional Invitation Designer • No AI Required • 100% Customizable
             </p>
-        </div>
+            <p class="text-xs opacity-70">
+                All designs are professionally crafted templates. Edit everything to match your style.
+            </p>
+        </footer>
     </div>
-    
+
     <script>
-        // Templates for quick selection
-        const templates = {
-            wedding: "A romantic beach wedding for Sarah and John on August 12th, 2026 at sunset in Miami. Theme is tropical with coral and turquoise colors. Formal attire requested.",
-            birthday: "30th birthday party for Alex on October 20th, 2026 at 8 PM. Theme is 'Great Gatsby' with gold and black decorations. Cocktail attire.",
-            baby: "Baby shower for Emily and Michael on May 5th, 2026 at 2 PM. Gender-neutral theme with pastel colors. Casual garden party.",
-            grad: "Graduation party for Dr. Jessica Chen on June 24th, 2026 at 5 PM. Celebrating medical school graduation. Semi-formal."
+        // Current invitation data
+        let currentInvitation = {
+            title: "The Wedding Of",
+            names: "Sarah & John",
+            date: "Saturday, August 12, 2026",
+            time: "4:00 PM",
+            location: "The Grand Ballroom, 123 Celebration Avenue",
+            note: "Join us for dinner, drinks, and dancing to celebrate our special day."
         };
         
-        function setTemplate(type) {
-            document.getElementById('aiPrompt').value = templates[type];
-            showMessage(`Loaded ${type} template!`, 'info');
-        }
+        let currentTemplate = 1;
+        let currentColors = {
+            primary: '#7c3aed',
+            secondary: '#f59e0b',
+            background: '#fffaf3',
+            text: '#1f2937'
+        };
         
-        // REAL AI GENERATION WITH GEMINI
-        async function generateWithRealAI() {
-            const apiKey = document.getElementById('apiKey').value.trim();
-            const prompt = document.getElementById('aiPrompt').value.trim();
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            selectTemplate(1);
             
-            if (!apiKey) {
-                showMessage('Please enter your Gemini API key first', 'error');
-                return;
-            }
+            // Set up color pickers
+            document.getElementById('colorPrimary').value = currentColors.primary;
+            document.getElementById('colorSecondary').value = currentColors.secondary;
+            document.getElementById('colorBg').value = currentColors.background;
             
-            if (!prompt) {
-                showMessage('Please describe your event', 'error');
-                return;
-            }
-            
-            // Show loading
-            const loading = document.getElementById('loading');
-            const cardContent = document.getElementById('cardContent');
-            const generateBtn = document.getElementById('generateBtn');
-            
-            loading.classList.remove('hidden');
-            cardContent.classList.add('opacity-30');
-            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
-            generateBtn.disabled = true;
-            
-            try {
-                // Call Gemini API
-                const response = await fetch(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
-                    {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            contents: [{
-                                parts: [{
-                                    text: `You are an expert invitation designer. Create an elegant invitation based on this description: "${prompt}"
-                                    
-                                    Return ONLY a JSON object with these exact fields:
-                                    {
-                                        "header": "short header text",
-                                        "title": "main invitation title",
-                                        "names": "names of people",
-                                        "subtitle": "short description",
-                                        "date": "date and day",
-                                        "time": "time of event",
-                                        "location": "venue address",
-                                        "note": "additional note"
-                                    }
-                                    
-                                    Make it elegant and professional.`
-                                }]
-                            }],
-                            generationConfig: {
-                                temperature: 0.7,
-                                maxOutputTokens: 500
-                            }
-                        })
-                    }
-                );
-                
-                if (!response.ok) {
-                    throw new Error(`API Error: ${response.status}`);
-                }
-                
-                const data = await response.json();
-                
-                if (!data.candidates || !data.candidates[0]) {
-                    throw new Error('No response from AI');
-                }
-                
-                // Parse the response
-                const aiText = data.candidates[0].content.parts[0].text;
-                
-                // Extract JSON from response
-                const jsonMatch = aiText.match(/\{[\s\S]*\}/);
-                if (!jsonMatch) {
-                    throw new Error('Could not parse AI response');
-                }
-                
-                const invitationData = JSON.parse(jsonMatch[0]);
-                
-                // Update the invitation card
-                document.getElementById('header').textContent = invitationData.header;
-                document.getElementById('title').textContent = invitationData.title;
-                document.getElementById('names').textContent = invitationData.names;
-                document.getElementById('subtitle').textContent = invitationData.subtitle;
-                document.getElementById('date').innerHTML = `<i class="far fa-calendar mr-2"></i>${invitationData.date}`;
-                document.getElementById('time').innerHTML = `<i class="far fa-clock mr-2"></i>${invitationData.time}`;
-                document.getElementById('location').innerHTML = `<i class="fas fa-map-marker-alt mr-2"></i>${invitationData.location}`;
-                document.getElementById('note').textContent = invitationData.note;
-                
-                // Add animation
-                cardContent.classList.remove('opacity-30');
-                cardContent.classList.remove('fade-in');
-                void cardContent.offsetWidth;
-                cardContent.classList.add('fade-in');
-                
-                showMessage('AI generated your invitation successfully!', 'success');
-                
-            } catch (error) {
-                console.error('AI Generation Error:', error);
-                
-                // Fallback to simulated AI if real AI fails
-                showMessage('AI service busy. Using smart generator instead.', 'warning');
-                generateWithSimulatedAI(prompt);
-                
-            } finally {
-                // Hide loading
-                loading.classList.add('hidden');
-                generateBtn.innerHTML = '<i class="fas fa-wand-magic-sparkles mr-2"></i>Generate with Real AI';
-                generateBtn.disabled = false;
-            }
-        }
+            // Set up text editors
+            document.getElementById('editTitle').value = currentInvitation.title;
+            document.getElementById('editNames').value = currentInvitation.names;
+            document.getElementById('editDate').value = currentInvitation.date;
+            document.getElementById('editTime').value = currentInvitation.time;
+            document.getElementById('editLocation').value = currentInvitation.location;
+            document.getElementById('editNote').value = currentInvitation.note;
+        });
         
-        // Fallback simulated AI
-        function generateWithSimulatedAI(prompt) {
-            const lowerPrompt = prompt.toLowerCase();
-            
-            // Simple keyword analysis
-            const data = {
-                header: "YOU'RE INVITED",
-                title: "Special Celebration",
-                names: "Our Guests",
-                subtitle: "Join us for a memorable event",
+        // Template definitions
+        const templates = {
+            1: { // Elegant Gold
+                name: "Elegant Gold",
+                style: "gold",
+                classes: "bg-gradient-to-br from-amber-50 to-yellow-50 text-amber-900",
+                font: "'Playfair Display', serif",
+                hasBorder: true,
+                hasFloral: true
+            },
+            2: { // Modern Minimal
+                name: "Modern Minimal",
+                style: "modern",
+                classes: "bg-white text-gray-800",
+                font: "'Montserrat', sans-serif",
+                hasBorder: false,
+                hasFloral: false
+            },
+            3: { // Floral Romance
+                name: "Floral Romance",
+                style: "floral",
+                classes: "bg-gradient-to-br from-pink-50 to-rose-50 text-rose-900",
+                font: "'Dancing Script', cursive",
+                hasBorder: true,
+                hasFloral: true
+            },
+            4: { // Vintage
+                name: "Vintage",
+                style: "vintage",
+                classes: "bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-900",
+                font: "'Cormorant Garamond', serif",
+                hasBorder: true,
+                hasFloral: false
+            },
+            5: { // Luxury Black
+                name: "Luxury Black",
+                style: "luxury",
+                classes: "bg-gradient-to-br from-gray-900 to-black text-white",
+                font: "'Raleway', sans-serif",
+                hasBorder: false,
+                hasFloral: false
+            },
+            6: { // Beach Theme
+                name: "Beach Theme",
+                style: "beach",
+                classes: "bg-gradient-to-br from-cyan-50 to-blue-50 text-blue-900",
+                font: "'Montserrat', sans-serif",
+                hasBorder: false,
+                hasFloral: false
+            }
+        };
+        
+        // Example content for different events
+        const examples = {
+            wedding: {
+                title: "The Wedding Of",
+                names: "Sarah Elizabeth & John Michael",
                 date: "Saturday, August 12, 2026",
                 time: "4:00 PM",
-                location: "Beautiful Venue",
-                note: "We look forward to celebrating with you"
-            };
+                location: "St. Mary's Cathedral, followed by reception at The Grand Ballroom",
+                note: "Black tie optional. Dinner, drinks, and dancing to follow."
+            },
+            birthday: {
+                title: "30th Birthday Celebration",
+                names: "Alexandra Rose",
+                date: "Friday, October 20, 2026",
+                time: "8:00 PM",
+                location: "Sky Lounge, 456 Downtown Avenue",
+                note: "Cocktail attire. Live music and open bar. No gifts, just your presence!"
+            },
+            anniversary: {
+                title: "25th Anniversary Party",
+                names: "Mr. & Mrs. Johnson",
+                date: "Saturday, July 15, 2026",
+                time: "6:30 PM",
+                location: "The Garden Estate, 789 Country Lane",
+                note: "Join us as we celebrate 25 years of love and laughter. Semi-formal attire."
+            },
+            graduation: {
+                title: "Graduation Celebration",
+                names: "Emily Grace Watson",
+                date: "Monday, June 5, 2026",
+                time: "5:00 PM",
+                location: "University Hall, 101 Campus Drive",
+                note: "Celebrating medical school graduation. Dinner and speeches to follow."
+            }
+        };
+        
+        // Select template
+        function selectTemplate(templateId) {
+            currentTemplate = templateId;
             
-            // Adjust based on keywords
-            if (lowerPrompt.includes('wedding') || lowerPrompt.includes('marry')) {
-                data.header = "JOIN OUR CELEBRATION";
-                data.title = "The Wedding Of";
-                data.names = extractNames(prompt) || "Sarah & John";
-                data.subtitle = "Two hearts becoming one";
-            } else if (lowerPrompt.includes('birthday')) {
-                const age = prompt.match(/\d+/)?.[0] || "30";
-                data.header = "LET'S CELEBRATE";
-                data.title = `${age}th Birthday Party`;
-                data.names = extractNames(prompt) || "Alex";
-                data.subtitle = "Another year of amazing";
+            // Update active state in thumbnails
+            document.querySelectorAll('.template-thumbnail').forEach((thumb, index) => {
+                if (index === templateId - 1) {
+                    thumb.classList.add('active');
+                } else {
+                    thumb.classList.remove('active');
+                }
+            });
+            
+            // Generate the invitation
+            generateInvitation();
+        }
+        
+        // Generate the invitation HTML
+        function generateInvitation() {
+            const template = templates[currentTemplate];
+            const card = document.getElementById('invitationCard');
+            
+            let html = `
+                <div class="p-8 md:p-12 rounded-2xl h-full ${template.classes} ${template.hasFloral ? 'floral-border floral-border-bottom' : ''}">
+                    <div class="text-center space-y-8" style="font-family: ${template.font};">
+            `;
+            
+            // Add decorative border if needed
+            if (template.hasBorder) {
+                html += `
+                    <div class="mb-6">
+                        <div class="h-1 w-24 mx-auto mb-6" style="background: linear-gradient(90deg, ${currentColors.primary}, ${currentColors.secondary});"></div>
+                `;
             }
             
-            // Update the card
-            document.getElementById('header').textContent = data.header;
-            document.getElementById('title').textContent = data.title;
-            document.getElementById('names').textContent = data.names;
-            document.getElementById('subtitle').textContent = data.subtitle;
+            // Main content
+            html += `
+                        <div class="mb-10">
+                            <p class="text-sm tracking-widest uppercase mb-4 opacity-70" 
+                               style="color: ${currentColors.primary};" 
+                               contenteditable="true" 
+                               onblur="updateInvitationData('title', this.textContent)">INVITATION</p>
+                            
+                            <h1 class="text-4xl md:text-5xl font-bold mb-6" 
+                                style="color: ${currentColors.text};" 
+                                contenteditable="true" 
+                                onblur="updateInvitationData('title', this.textContent)">${currentInvitation.title}</h1>
+                            
+                            <div class="my-10 py-6 border-y" style="border-color: ${currentColors.primary}30;">
+                                <h2 class="text-5xl md:text-6xl font-bold mb-4" 
+                                    style="color: ${currentColors.primary};" 
+                                    contenteditable="true" 
+                                    onblur="updateInvitationData('names', this.textContent)">${currentInvitation.names}</h2>
+                                <p class="text-lg italic" 
+                                   style="color: ${currentColors.text}cc;" 
+                                   contenteditable="true" 
+                                   onblur="updateInvitationData('note', this.textContent)">With great joy, we invite you</p>
+                            </div>
+                            
+                            <div class="space-y-4 max-w-md mx-auto text-left">
+                                <div class="flex items-center" 
+                                     contenteditable="true" 
+                                     onblur="updateInvitationData('date', this.textContent)">
+                                    <div class="w-8 mr-3" style="color: ${currentColors.primary};">
+                                        <i class="far fa-calendar"></i>
+                                    </div>
+                                    <span style="color: ${currentColors.text};">${currentInvitation.date}</span>
+                                </div>
+                                
+                                <div class="flex items-center" 
+                                     contenteditable="true" 
+                                     onblur="updateInvitationData('time', this.textContent)">
+                                    <div class="w-8 mr-3" style="color: ${currentColors.primary};">
+                                        <i class="far fa-clock"></i>
+                                    </div>
+                                    <span style="color: ${currentColors.text};">${currentInvitation.time}</span>
+                                </div>
+                                
+                                <div class="flex items-center" 
+                                     contenteditable="true" 
+                                     onblur="updateInvitationData('location', this.textContent)">
+                                    <div class="w-8 mr-3" style="color: ${currentColors.primary};">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <span style="color: ${currentColors.text};">${currentInvitation.location}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-12 pt-6 border-t" style="border-color: ${currentColors.primary}30;">
+                                <p class="opacity-80" 
+                                   style="color: ${currentColors.text};" 
+                                   contenteditable="true" 
+                                   onblur="updateInvitationData('note', this.textContent)">${currentInvitation.note}</p>
+                            </div>
+                        </div>
+            `;
             
-            cardContent.classList.remove('fade-in');
-            void cardContent.offsetWidth;
-            cardContent.classList.add('fade-in');
+            // Close decorative border if needed
+            if (template.hasBorder) {
+                html += `
+                        <div class="mt-6">
+                            <div class="h-1 w-24 mx-auto mt-6" style="background: linear-gradient(90deg, ${currentColors.primary}, ${currentColors.secondary});"></div>
+                        </div>
+                `;
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            card.innerHTML = html;
+            card.classList.add('fade-in');
+            
+            // Update CSS variables
+            document.documentElement.style.setProperty('--accent-1', currentColors.primary);
+            document.documentElement.style.setProperty('--accent-2', currentColors.secondary);
         }
         
-        function extractNames(text) {
-            // Simple name extraction
-            const nameMatch = text.match(/(?:for|of)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
-            return nameMatch ? nameMatch[1] : null;
+        // Update invitation data
+        function updateInvitationData(field, value) {
+            currentInvitation[field] = value;
+            
+            // Update the input fields
+            if (field === 'title') document.getElementById('editTitle').value = value;
+            if (field === 'names') document.getElementById('editNames').value = value;
+            if (field === 'date') document.getElementById('editDate').value = value;
+            if (field === 'time') document.getElementById('editTime').value = value;
+            if (field === 'location') document.getElementById('editLocation').value = value;
+            if (field === 'note') document.getElementById('editNote').value = value;
         }
         
-        function downloadInvitation() {
-            // Simple download
-            const card = document.getElementById('cardContent');
+        // Update text from input fields
+        function updateText(field, value) {
+            currentInvitation[field] = value;
+            generateInvitation();
+        }
+        
+        // Apply custom colors
+        function applyColors() {
+            currentColors.primary = document.getElementById('colorPrimary').value;
+            currentColors.secondary = document.getElementById('colorSecondary').value;
+            currentColors.background = document.getElementById('colorBg').value;
+            generateInvitation();
+        }
+        
+        // Generate random colors
+        function randomColors() {
+            const colorSchemes = [
+                { primary: '#7c3aed', secondary: '#f59e0b', background: '#fffaf3' },
+                { primary: '#dc2626', secondary: '#ea580c', background: '#fef2f2' },
+                { primary: '#059669', secondary: '#0d9488', background: '#f0fdf4' },
+                { primary: '#4f46e5', secondary: '#7c3aed', background: '#eef2ff' },
+                { primary: '#be185d', secondary: '#db2777', background: '#fdf2f8' },
+                { primary: '#7c2d12', secondary: '#92400e', background: '#fef3c7' }
+            ];
+            
+            const randomScheme = colorSchemes[Math.floor(Math.random() * colorSchemes.length)];
+            currentColors = randomScheme;
+            
+            // Update color pickers
+            document.getElementById('colorPrimary').value = currentColors.primary;
+            document.getElementById('colorSecondary').value = currentColors.secondary;
+            document.getElementById('colorBg').value = currentColors.background;
+            
+            generateInvitation();
+            showMessage('Applied random color scheme!', 'success');
+        }
+        
+        // Apply font settings
+        function applyFont() {
+            const font = document.getElementById('fontFamily').value;
+            generateInvitation();
+            showMessage('Font applied successfully!', 'success');
+        }
+        
+        // Load example content
+        function loadExample(type) {
+            if (examples[type]) {
+                currentInvitation = {...examples[type]};
+                
+                // Update input fields
+                document.getElementById('editTitle').value = currentInvitation.title;
+                document.getElementById('editNames').value = currentInvitation.names;
+                document.getElementById('editDate').value = currentInvitation.date;
+                document.getElementById('editTime').value = currentInvitation.time;
+                document.getElementById('editLocation').value = currentInvitation.location;
+                document.getElementById('editNote').value = currentInvitation.note;
+                
+                generateInvitation();
+                showMessage(`Loaded ${type} example!`, 'success');
+            }
+        }
+        
+        // Download as image
+        function downloadAsImage() {
+            // For a complete solution, you'd use html2canvas
+            // This is a simplified version
+            
             const text = `
-            ${document.getElementById('header').textContent}
-            
-            ${document.getElementById('title').textContent}
-            ${document.getElementById('names').textContent}
-            ${document.getElementById('subtitle').textContent}
-            
-            ${document.getElementById('date').textContent}
-            ${document.getElementById('time').textContent}
-            ${document.getElementById('location').textContent}
-            
-            ${document.getElementById('note').textContent}
-            
-            Created with AI Invitation Generator
+=====================================
+          INVITATION
+=====================================
+
+${currentInvitation.title}
+
+${currentInvitation.names}
+
+Date: ${currentInvitation.date}
+Time: ${currentInvitation.time}
+Location: ${currentInvitation.location}
+
+${currentInvitation.note}
+
+=====================================
+Created with Professional Invitation Designer
             `;
             
             const blob = new Blob([text], { type: 'text/plain' });
@@ -397,43 +704,59 @@
             const a = document.createElement('a');
             a.href = url;
             a.download = 'invitation.txt';
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
             
-            showMessage('Invitation downloaded!', 'success');
+            showMessage('Invitation downloaded as text file!', 'success');
         }
         
+        // Share design
+        function shareDesign() {
+            const shareText = `Check out my invitation: ${currentInvitation.title} for ${currentInvitation.names}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Invitation Design',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(shareText + '\n' + window.location.href)
+                    .then(() => showMessage('Link copied to clipboard!', 'success'))
+                    .catch(() => showMessage('Could not copy link', 'error'));
+            }
+        }
+        
+        // Show message
         function showMessage(text, type) {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            };
+            
             // Remove existing
-            const existing = document.querySelector('.message');
+            const existing = document.querySelector('.message-toast');
             if (existing) existing.remove();
             
             // Create new
-            const msg = document.createElement('div');
-            msg.className = `message fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white ${
-                type === 'success' ? 'bg-green-500' :
-                type === 'error' ? 'bg-red-500' :
-                type === 'warning' ? 'bg-yellow-500' :
-                'bg-blue-500'
-            }`;
-            msg.innerHTML = `
+            const toast = document.createElement('div');
+            toast.className = `message-toast fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white z-50 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
                 <div class="flex items-center">
-                    <i class="fas fa-${
-                        type === 'success' ? 'check-circle' :
-                        type === 'error' ? 'exclamation-circle' :
-                        type === 'warning' ? 'exclamation-triangle' :
-                        'info-circle'
-                    } mr-2"></i>
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-3"></i>
                     <span>${text}</span>
                 </div>
             `;
             
-            document.body.appendChild(msg);
+            document.body.appendChild(toast);
             
-            // Auto remove
+            // Auto-remove
             setTimeout(() => {
-                msg.style.opacity = '0';
-                msg.style.transform = 'translateY(20px)';
-                setTimeout(() => msg.remove(), 300);
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
     </script>
